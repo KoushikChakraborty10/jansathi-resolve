@@ -1,0 +1,2663 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="JanSathi Resolve is a privacy-first India grievance guidance helper that creates complaint drafts, evidence checklists, and local follow-up reminders without tracking users.">
+  <meta name="keywords" content="India grievance helper, complaint draft, CPGRAMS, cyber crime 1930, consumer helpline, RBI CMS, privacy first website">
+  <meta name="author" content="JanSathi Resolve">
+  <meta name="robots" content="index, follow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0f766e">
+
+  <!--
+    Static-site security notes:
+    - This CSP allows inline CSS/JS only because this project is intentionally a single HTML file.
+    - For a multi-file production app, move CSS/JS into separate files and remove 'unsafe-inline'.
+    - frame-ancestors is best sent as an HTTP header; GitHub Pages does not let you set custom headers directly.
+  -->
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' 'unsafe-inline';
+    style-src 'self' 'unsafe-inline';
+    img-src 'self' data:;
+    connect-src 'self';
+    font-src 'self';
+    object-src 'none';
+    base-uri 'none';
+    form-action 'none';
+    upgrade-insecure-requests;
+  ">
+  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), accelerometer=(), gyroscope=(), magnetometer=()">
+
+  <title>JanSathi Resolve — Privacy-first India Complaint Helper</title>
+
+  <style>
+    :root {
+      --bg: #f7faf9;
+      --surface: #ffffff;
+      --surface-2: #eef7f5;
+      --text: #10201e;
+      --muted: #536763;
+      --brand: #0f766e;
+      --brand-2: #115e59;
+      --brand-soft: #d9f5f1;
+      --danger: #b42318;
+      --warning: #a15c07;
+      --ok: #047857;
+      --border: #d7e4e1;
+      --shadow: 0 18px 50px rgba(15, 118, 110, 0.12);
+      --radius: 22px;
+      --radius-sm: 14px;
+      --max: 1180px;
+      --focus: 0 0 0 4px rgba(15, 118, 110, 0.22);
+      --font-scale: 1;
+    }
+
+    [data-theme="dark"] {
+      --bg: #071311;
+      --surface: #0d1f1c;
+      --surface-2: #12332e;
+      --text: #effffb;
+      --muted: #a8c5bf;
+      --brand: #5eead4;
+      --brand-2: #2dd4bf;
+      --brand-soft: #113b35;
+      --danger: #fca5a5;
+      --warning: #facc15;
+      --ok: #86efac;
+      --border: #244b45;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: calc(16px * var(--font-scale));
+      line-height: 1.55;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 8%, rgba(15, 118, 110, 0.16), transparent 28rem),
+        radial-gradient(circle at 90% 10%, rgba(45, 212, 191, 0.12), transparent 24rem),
+        var(--bg);
+    }
+
+    a {
+      color: var(--brand-2);
+      text-decoration-thickness: 0.08em;
+      text-underline-offset: 0.18em;
+    }
+
+    [data-theme="dark"] a {
+      color: var(--brand);
+    }
+
+    a:hover {
+      text-decoration-thickness: 0.15em;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.62;
+    }
+
+    :focus-visible {
+      outline: none;
+      box-shadow: var(--focus);
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 1rem;
+      top: -100px;
+      z-index: 1000;
+      padding: 0.75rem 1rem;
+      background: var(--text);
+      color: var(--surface);
+      border-radius: 999px;
+      transition: top 0.2s ease;
+    }
+
+    .skip-link:focus {
+      top: 1rem;
+    }
+
+    .wrap {
+      width: min(100% - 2rem, var(--max));
+      margin-inline: auto;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.75rem 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      color: var(--text);
+      text-decoration: none;
+      min-width: max-content;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 2.45rem;
+      height: 2.45rem;
+      border-radius: 0.95rem;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: white;
+      font-weight: 900;
+      box-shadow: 0 10px 24px rgba(15, 118, 110, 0.22);
+    }
+
+    .brand-text strong {
+      display: block;
+      line-height: 1.1;
+      font-size: 1rem;
+    }
+
+    .brand-text span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.1;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      padding: 0.5rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .nav a:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      justify-content: end;
+    }
+
+    .mini-select,
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 0.48rem 0.7rem;
+      min-height: 2.35rem;
+      box-shadow: none;
+    }
+
+    .mini-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+    }
+
+    .hero {
+      padding: clamp(2.2rem, 7vw, 6rem) 0 2rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(290px, 0.95fr);
+      gap: clamp(1.2rem, 4vw, 3rem);
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.42rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--brand-2);
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    [data-theme="dark"] .eyebrow {
+      color: var(--brand);
+    }
+
+    h1,
+    h2,
+    h3 {
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      margin: 0;
+    }
+
+    h1 {
+      margin-top: 1.1rem;
+      font-size: clamp(2.1rem, 7vw, 5.2rem);
+      max-width: 12ch;
+    }
+
+    h2 {
+      font-size: clamp(1.7rem, 4vw, 3rem);
+      margin-bottom: 0.8rem;
+    }
+
+    h3 {
+      font-size: clamp(1.15rem, 2vw, 1.6rem);
+      margin-bottom: 0.65rem;
+    }
+
+    .lead {
+      color: var(--muted);
+      max-width: 62ch;
+      font-size: clamp(1rem, 2vw, 1.22rem);
+      margin: 1rem 0 1.25rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 0.78rem 1rem;
+      min-height: 2.8rem;
+      min-width: 2.8rem;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      user-select: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--brand-2);
+      color: white;
+      box-shadow: 0 12px 24px rgba(15, 118, 110, 0.25);
+    }
+
+    [data-theme="dark"] .btn-primary {
+      color: #06201d;
+      background: var(--brand);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+      border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
+      color: var(--danger);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius) + 8px);
+      padding: clamp(1rem, 3vw, 1.55rem);
+      box-shadow: var(--shadow);
+    }
+
+    .status-card {
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .status-item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.7rem;
+      align-items: start;
+      padding: 0.85rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .status-icon {
+      display: grid;
+      place-items: center;
+      width: 2.1rem;
+      height: 2.1rem;
+      border-radius: 0.8rem;
+      background: var(--surface);
+      font-weight: 900;
+    }
+
+    .status-item strong {
+      display: block;
+      line-height: 1.25;
+    }
+
+    .status-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 0.12rem;
+    }
+
+    .notice {
+      margin: 1.25rem 0 0;
+      padding: 0.85rem 1rem;
+      background: color-mix(in srgb, var(--warning) 12%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--warning) 35%, var(--border));
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      font-size: 0.96rem;
+    }
+
+    .section {
+      padding: clamp(2.3rem, 6vw, 4.5rem) 0;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .section-header p {
+      color: var(--muted);
+      max-width: 72ch;
+      margin: 0;
+    }
+
+    .grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(1rem, 2.5vw, 1.25rem);
+      box-shadow: 0 10px 30px rgba(15, 118, 110, 0.06);
+    }
+
+    .issue-toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.4rem;
+      margin-bottom: 0.85rem;
+    }
+
+    label {
+      font-weight: 800;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0.8rem 0.9rem;
+      min-height: 2.9rem;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 7.5rem;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: color-mix(in srgb, var(--muted) 78%, transparent);
+    }
+
+    .issue-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    .issue-card {
+      text-align: left;
+      display: grid;
+      gap: 0.45rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      color: var(--text);
+      min-height: 9rem;
+    }
+
+    .issue-card[aria-pressed="true"] {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent);
+    }
+
+    .issue-card strong {
+      font-size: 1.02rem;
+      line-height: 1.18;
+    }
+
+    .issue-card span {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.32rem 0.58rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 750;
+    }
+
+    .pill.urgent {
+      color: var(--danger);
+      background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+      border-color: color-mix(in srgb, var(--danger) 28%, var(--border));
+    }
+
+    .pill.ok {
+      color: var(--ok);
+      background: color-mix(in srgb, var(--ok) 12%, var(--surface));
+      border-color: color-mix(in srgb, var(--ok) 28%, var(--border));
+    }
+
+    .panel {
+      display: none;
+      margin-top: 1rem;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .route-box {
+      display: grid;
+      gap: 0.75rem;
+      background: linear-gradient(135deg, var(--brand-soft), var(--surface));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+
+    .links-list {
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    .official-link {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.7rem;
+      align-items: center;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .official-link:hover {
+      border-color: var(--brand);
+    }
+
+    .official-link small {
+      display: block;
+      color: var(--muted);
+      margin-top: 0.12rem;
+      overflow-wrap: anywhere;
+    }
+
+    ol,
+    ul {
+      padding-left: 1.4rem;
+    }
+
+    li + li {
+      margin-top: 0.38rem;
+    }
+
+    .checklist {
+      display: grid;
+      gap: 0.5rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .check-item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.55rem;
+      align-items: start;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      padding: 0.65rem;
+    }
+
+    .check-item input {
+      width: 1.25rem;
+      height: 1.25rem;
+      min-height: 0;
+      margin-top: 0.1rem;
+      accent-color: var(--brand-2);
+    }
+
+    .draft-output {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: #0b1b19;
+      color: #eafffb;
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      min-height: 12rem;
+      border: 1px solid color-mix(in srgb, var(--brand) 28%, #0b1b19);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 0.92rem;
+    }
+
+    .small-note {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0.5rem 0 0;
+    }
+
+    .tracker-list {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .case-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      padding: 0.9rem;
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .case-card header {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      align-items: start;
+    }
+
+    .case-card h4 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .case-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .empty {
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      background: var(--surface-2);
+    }
+
+    .directory {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 0 2.2rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 1rem;
+      transform: translateX(-50%) translateY(140%);
+      z-index: 100;
+      background: var(--text);
+      color: var(--surface);
+      padding: 0.75rem 1rem;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease;
+      max-width: min(92vw, 34rem);
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      overflow: hidden !important;
+      clip: rect(0 0 0 0) !important;
+      white-space: nowrap !important;
+      clip-path: inset(50%) !important;
+    }
+
+    .print-only {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid,
+      .grid-2,
+      .grid-3,
+      .directory {
+        grid-template-columns: 1fr;
+      }
+
+      .issue-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .nav {
+        display: none;
+      }
+
+      .header-inner {
+        align-items: start;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .wrap {
+        width: min(100% - 1rem, var(--max));
+      }
+
+      .header-inner {
+        flex-direction: column;
+      }
+
+      .header-actions {
+        justify-content: start;
+        width: 100%;
+      }
+
+      .mini-select,
+      .mini-btn {
+        flex: 1 1 auto;
+      }
+
+      .issue-toolbar {
+        grid-template-columns: 1fr;
+      }
+
+      .issue-list {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-actions,
+      .pill-row {
+        align-items: stretch;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .section-header {
+        display: block;
+      }
+
+      .official-link {
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .case-card header {
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 280px) {
+      :root {
+        --radius: 16px;
+        --radius-sm: 11px;
+      }
+
+      body {
+        line-height: 1.42;
+      }
+
+      .brand-text span,
+      .eyebrow,
+      .lead,
+      .hint,
+      .small-note,
+      .status-item span {
+        font-size: 0.82rem;
+      }
+
+      h1 {
+        font-size: 1.55rem;
+      }
+
+      h2 {
+        font-size: 1.28rem;
+      }
+
+      .hero {
+        padding-top: 1rem;
+      }
+
+      .card,
+      .hero-card,
+      .issue-card,
+      .route-box {
+        padding: 0.75rem;
+      }
+
+      .status-item {
+        grid-template-columns: 1fr;
+      }
+
+      .header-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 190px) {
+      .wrap {
+        width: calc(100% - 0.45rem);
+      }
+
+      .brand-mark {
+        width: 2rem;
+        height: 2rem;
+        border-radius: 0.7rem;
+      }
+
+      .brand-text span,
+      .hero-card,
+      .notice,
+      .pill-row,
+      .section-header p {
+        display: none;
+      }
+
+      .btn,
+      .mini-btn,
+      .mini-select,
+      input,
+      select,
+      textarea {
+        min-height: 2.4rem;
+        padding: 0.52rem;
+      }
+
+      .section {
+        padding: 1.4rem 0;
+      }
+
+      .issue-card {
+        min-height: auto;
+      }
+    }
+
+    @media (min-width: 1300px) {
+      .hero-grid {
+        grid-template-columns: minmax(0, 1.1fr) minmax(380px, 0.9fr);
+      }
+
+      .issue-list {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media print {
+      .site-header,
+      .hero,
+      .issue-toolbar,
+      .tracker-form,
+      .btn,
+      .mini-btn,
+      .mini-select,
+      .footer,
+      .toast,
+      .no-print {
+        display: none !important;
+      }
+
+      body {
+        background: white;
+        color: black;
+      }
+
+      .wrap {
+        width: 100%;
+      }
+
+      .card,
+      .route-box,
+      .draft-output {
+        box-shadow: none;
+        border-color: #999;
+      }
+
+      .draft-output {
+        background: white;
+        color: black;
+      }
+
+      .print-only {
+        display: block;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="JanSathi Resolve home">
+        <span class="brand-mark" aria-hidden="true">JS</span>
+        <span class="brand-text">
+          <strong>JanSathi Resolve</strong>
+          <span data-i18n="tagline">Complaint guidance, not surveillance</span>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#resolver" data-i18n="navResolver">Resolve</a>
+        <a href="#draft" data-i18n="navDraft">Draft</a>
+        <a href="#tracker" data-i18n="navTracker">Tracker</a>
+        <a href="#privacy" data-i18n="navPrivacy">Privacy</a>
+        <a href="#legal" data-i18n="navLegal">Legal</a>
+      </nav>
+
+      <div class="header-actions" aria-label="Display controls">
+        <label class="visually-hidden" for="languageSelect">Language</label>
+        <select class="mini-select" id="languageSelect" aria-label="Choose language">
+          <option value="en">English</option>
+          <option value="hi">हिन्दी</option>
+          <option value="bn">বাংলা</option>
+        </select>
+
+        <button class="mini-btn" type="button" id="fontBtn" aria-label="Increase text size">
+          A+
+        </button>
+
+        <button class="mini-btn" type="button" id="themeBtn" aria-label="Toggle dark mode">
+          ◐
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow" data-i18n="eyebrow">India-first · privacy-first · no ads</span>
+          <h1 data-i18n="heroTitle">Find the right complaint route.</h1>
+          <p class="lead" data-i18n="heroLead">
+            JanSathi Resolve helps you prepare a lawful complaint, collect the right proof,
+            open the official portal, and track follow-ups locally on your own device.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#resolver" data-i18n="startBtn">Start with your issue</a>
+            <a class="btn btn-secondary" href="#privacy" data-i18n="privacyBtn">See privacy promise</a>
+          </div>
+
+          <p class="notice">
+            <strong data-i18n="notOfficialTitle">Important:</strong>
+            <span data-i18n="notOfficialText">
+              This is not a government website and does not file complaints for you. It guides you to official routes and helps you prepare.
+            </span>
+          </p>
+        </div>
+
+        <aside class="hero-card" aria-label="Website promises">
+          <div class="status-card">
+            <div class="status-item">
+              <span class="status-icon" aria-hidden="true">✓</span>
+              <div>
+                <strong data-i18n="promise1Title">No login required</strong>
+                <span data-i18n="promise1Text">Use the site without creating an account or sharing personal documents.</span>
+              </div>
+            </div>
+
+            <div class="status-item">
+              <span class="status-icon" aria-hidden="true">⌂</span>
+              <div>
+                <strong data-i18n="promise2Title">Local-only tracker</strong>
+                <span data-i18n="promise2Text">Saved cases stay in your browser storage. Nothing is sent to a server.</span>
+              </div>
+            </div>
+
+            <div class="status-item">
+              <span class="status-icon" aria-hidden="true">↗</span>
+              <div>
+                <strong data-i18n="promise3Title">Official routes only</strong>
+                <span data-i18n="promise3Text">Open trusted portals such as CPGRAMS, cybercrime.gov.in, National Consumer Helpline, and RBI CMS.</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="resolver">
+      <div class="wrap">
+        <div class="section-header">
+          <div>
+            <h2 data-i18n="resolverTitle">Resolve an issue</h2>
+            <p data-i18n="resolverText">
+              Choose a problem category. The page will show the recommended route, proof checklist, safety cautions, and a draft format.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="issue-toolbar">
+            <div class="field" style="margin:0">
+              <label for="issueSearch" data-i18n="searchLabel">Search issue</label>
+              <input id="issueSearch" type="search" autocomplete="off" placeholder="Example: cyber fraud, pension, bank, scholarship">
+            </div>
+
+            <div class="field" style="margin:0">
+              <label for="issueSelect" data-i18n="categoryLabel">Or choose</label>
+              <select id="issueSelect">
+                <option value="">Select an issue category</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="issue-list" id="issueCards" aria-live="polite"></div>
+
+          <div class="panel" id="issuePanel" aria-live="polite">
+            <div class="grid grid-2">
+              <article class="route-box">
+                <div class="pill-row" id="issuePills"></div>
+                <h3 id="selectedIssueTitle">Issue title</h3>
+                <p id="selectedIssueSummary">Issue summary</p>
+                <p class="small-note" id="localLanguageNote"></p>
+
+                <div class="links-list" id="officialLinks"></div>
+              </article>
+
+              <article class="card">
+                <h3 data-i18n="nextStepsTitle">Recommended next steps</h3>
+                <ol id="nextSteps"></ol>
+              </article>
+            </div>
+
+            <div class="grid grid-2" style="margin-top:1rem">
+              <article class="card">
+                <h3 data-i18n="evidenceTitle">Evidence checklist</h3>
+                <ul class="checklist" id="evidenceList"></ul>
+                <p class="small-note" data-i18n="evidenceNote">
+                  Keep copies with you. Do not upload documents to this website.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3 data-i18n="avoidTitle">Avoid these mistakes</h3>
+                <ul id="avoidList"></ul>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="draft">
+      <div class="wrap">
+        <div class="section-header">
+          <div>
+            <h2 data-i18n="draftTitle">Complaint draft generator</h2>
+            <p data-i18n="draftText">
+              Create a simple complaint draft. The text is generated in your browser only. Avoid entering Aadhaar, PAN, bank account numbers, passwords, OTPs, or private document details.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <form class="card" id="draftForm" autocomplete="off">
+            <div class="field">
+              <label for="draftIssue" data-i18n="draftIssueLabel">Complaint category</label>
+              <select id="draftIssue" required></select>
+            </div>
+
+            <div class="field">
+              <label for="personName" data-i18n="nameLabel">Your name or safe identifier</label>
+              <input id="personName" maxlength="80" placeholder="Example: Concerned citizen">
+              <p class="hint" data-i18n="nameHint">Optional. You can write only your name or leave it blank.</p>
+            </div>
+
+            <div class="field">
+              <label for="authorityName" data-i18n="authorityLabel">Authority / company / department</label>
+              <input id="authorityName" maxlength="120" placeholder="Example: Electricity department, bank branch, scholarship portal">
+            </div>
+
+            <div class="field">
+              <label for="referenceNumber" data-i18n="referenceLabel">Reference number, if safe to include</label>
+              <input id="referenceNumber" maxlength="100" placeholder="Example: Complaint ID / application ID">
+              <p class="hint" data-i18n="referenceHint">Do not enter passwords, OTPs, full bank details, or full identity numbers.</p>
+            </div>
+
+            <div class="field">
+              <label for="incidentDate" data-i18n="dateLabel">Issue date</label>
+              <input id="incidentDate" type="date">
+            </div>
+
+            <div class="field">
+              <label for="problemDetails" data-i18n="detailsLabel">What happened?</label>
+              <textarea id="problemDetails" maxlength="1800" placeholder="Write facts only: what happened, when, where, and what you tried already."></textarea>
+            </div>
+
+            <div class="field">
+              <label for="reliefWanted" data-i18n="reliefLabel">What resolution do you want?</label>
+              <textarea id="reliefWanted" maxlength="1000" placeholder="Example: refund, correction, status update, service restoration, written explanation"></textarea>
+            </div>
+
+            <div class="hero-actions">
+              <button class="btn btn-primary" type="submit" data-i18n="generateBtn">Generate draft</button>
+              <button class="btn btn-secondary" type="button" id="clearDraftBtn" data-i18n="clearBtn">Clear</button>
+            </div>
+          </form>
+
+          <article class="card">
+            <h3 data-i18n="draftOutputTitle">Your draft</h3>
+            <p class="small-note" data-i18n="draftOutputNote">
+              Review carefully before sending. This is general help, not legal advice.
+            </p>
+            <pre class="draft-output" id="draftOutput" tabindex="0">Your draft will appear here.</pre>
+
+            <div class="hero-actions" style="margin-top:1rem">
+              <button class="btn btn-secondary" type="button" id="copyDraftBtn" data-i18n="copyBtn">Copy draft</button>
+              <button class="btn btn-secondary" type="button" id="downloadDraftBtn" data-i18n="downloadBtn">Download .txt</button>
+              <button class="btn btn-ghost" type="button" id="printBtn" data-i18n="printBtn">Print</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tracker">
+      <div class="wrap">
+        <div class="section-header">
+          <div>
+            <h2 data-i18n="trackerTitle">Local case tracker</h2>
+            <p data-i18n="trackerText">
+              Save simple follow-up notes in this browser only. This is useful for remembering dates and status, but it is not a secure document locker.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <form class="card tracker-form" id="caseForm" autocomplete="off">
+            <div class="field">
+              <label for="caseTitle" data-i18n="caseTitleLabel">Case title</label>
+              <input id="caseTitle" maxlength="100" placeholder="Example: Scholarship payment delay" required>
+            </div>
+
+            <div class="field">
+              <label for="caseCategory" data-i18n="caseCategoryLabel">Category</label>
+              <select id="caseCategory"></select>
+            </div>
+
+            <div class="field">
+              <label for="casePortal" data-i18n="casePortalLabel">Portal / route used</label>
+              <input id="casePortal" maxlength="120" placeholder="Example: CPGRAMS, NCH, cybercrime.gov.in">
+            </div>
+
+            <div class="field">
+              <label for="caseRef" data-i18n="caseRefLabel">Complaint/reference ID</label>
+              <input id="caseRef" maxlength="120" placeholder="Optional. Keep it short and safe.">
+            </div>
+
+            <div class="field">
+              <label for="caseDue" data-i18n="caseDueLabel">Next follow-up date</label>
+              <input id="caseDue" type="date">
+            </div>
+
+            <div class="field">
+              <label for="caseNotes" data-i18n="caseNotesLabel">Notes</label>
+              <textarea id="caseNotes" maxlength="1000" placeholder="Example: Filed complaint today. Need to check status next week."></textarea>
+            </div>
+
+            <div class="hero-actions">
+              <button class="btn btn-primary" type="submit" data-i18n="saveCaseBtn">Save case locally</button>
+              <button class="btn btn-danger" type="button" id="clearAllCasesBtn" data-i18n="clearCasesBtn">Clear all local cases</button>
+            </div>
+          </form>
+
+          <article class="card">
+            <h3 data-i18n="savedCasesTitle">Saved cases on this device</h3>
+            <div class="tracker-list" id="caseList"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="directory">
+      <div class="wrap">
+        <div class="section-header">
+          <div>
+            <h2 data-i18n="directoryTitle">Official route directory</h2>
+            <p data-i18n="directoryText">
+              These links open official or public-service routes. Always verify the URL before entering personal information.
+            </p>
+          </div>
+        </div>
+
+        <div class="directory" id="directoryList"></div>
+      </div>
+    </section>
+
+    <section class="section" id="privacy">
+      <div class="wrap">
+        <div class="grid grid-2">
+          <article class="card">
+            <h2 data-i18n="privacyTitle">Privacy notice</h2>
+            <p data-i18n="privacyText1">
+              This website does not use cookies, ads, analytics, tracking pixels, or third-party scripts. Drafts and local case notes are processed in your browser.
+            </p>
+            <p data-i18n="privacyText2">
+              If you save tracker entries, they are stored only in your browser local storage. Anyone using the same device/browser profile may be able to see them.
+            </p>
+            <p data-i18n="privacyText3">
+              Do not enter sensitive numbers, passwords, OTPs, full bank details, medical records, or identity document images here.
+            </p>
+          </article>
+
+          <article class="card">
+            <h2 data-i18n="securityTitle">Security limits</h2>
+            <p data-i18n="securityText1">
+              A static GitHub Pages site can be secure and simple, but it cannot guarantee perfect security, anonymous use, or complaint success.
+            </p>
+            <p data-i18n="securityText2">
+              GitHub Pages provides HTTPS, but it does not allow custom server security headers on the free static setup. This file includes useful meta restrictions, but HTTP headers are stronger.
+            </p>
+            <p data-i18n="securityText3">
+              Always review official links manually before sharing personal information on external websites.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="legal">
+      <div class="wrap">
+        <article class="card">
+          <h2 data-i18n="legalTitle">Lawful-use and India compliance disclaimer</h2>
+          <p data-i18n="legalText1">
+            JanSathi Resolve is for lawful civic and consumer guidance only. It is not a government website, law firm, financial advisor, or emergency service.
+          </p>
+          <p data-i18n="legalText2">
+            The site does not guarantee that a complaint will be accepted, resolved, or escalated. Rules, departments, and official links can change.
+          </p>
+          <p data-i18n="legalText3">
+            If you later collect user data, offer professional advice, accept payments, publish user complaints, or handle sensitive documents, consult a qualified legal professional for Indian legal compliance, privacy notices, consent, grievance officer requirements, and cybersecurity obligations.
+          </p>
+          <p data-i18n="legalText4">
+            Do not use this website to harass, threaten, defame, impersonate, submit false complaints, expose private data, or do anything illegal.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <strong>JanSathi Resolve</strong>
+      <p>
+        Built as a single-file, no-backend, privacy-first static website. Verify official routes before launch and update links regularly.
+      </p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="wrap notice" style="margin:1rem auto">
+      JavaScript is disabled. You can still read this page, but the draft generator and local tracker need JavaScript to work.
+      Official links to check manually: pgportal.gov.in, cybercrime.gov.in, consumerhelpline.gov.in, cms.rbi.org.in.
+    </div>
+  </noscript>
+
+  <script>
+    "use strict";
+
+    const STORAGE_KEY = "jansathi_resolve_cases_v1";
+    const PREF_KEY = "jansathi_resolve_prefs_v1";
+
+    const TEXT = {
+      en: {
+        tagline: "Complaint guidance, not surveillance",
+        navResolver: "Resolve",
+        navDraft: "Draft",
+        navTracker: "Tracker",
+        navPrivacy: "Privacy",
+        navLegal: "Legal",
+        eyebrow: "India-first · privacy-first · no ads",
+        heroTitle: "Find the right complaint route.",
+        heroLead: "JanSathi Resolve helps you prepare a lawful complaint, collect the right proof, open the official portal, and track follow-ups locally on your own device.",
+        startBtn: "Start with your issue",
+        privacyBtn: "See privacy promise",
+        notOfficialTitle: "Important:",
+        notOfficialText: "This is not a government website and does not file complaints for you. It guides you to official routes and helps you prepare.",
+        promise1Title: "No login required",
+        promise1Text: "Use the site without creating an account or sharing personal documents.",
+        promise2Title: "Local-only tracker",
+        promise2Text: "Saved cases stay in your browser storage. Nothing is sent to a server.",
+        promise3Title: "Official routes only",
+        promise3Text: "Open trusted portals such as CPGRAMS, cybercrime.gov.in, National Consumer Helpline, and RBI CMS.",
+        resolverTitle: "Resolve an issue",
+        resolverText: "Choose a problem category. The page will show the recommended route, proof checklist, safety cautions, and a draft format.",
+        searchLabel: "Search issue",
+        categoryLabel: "Or choose",
+        nextStepsTitle: "Recommended next steps",
+        evidenceTitle: "Evidence checklist",
+        evidenceNote: "Keep copies with you. Do not upload documents to this website.",
+        avoidTitle: "Avoid these mistakes",
+        draftTitle: "Complaint draft generator",
+        draftText: "Create a simple complaint draft. The text is generated in your browser only. Avoid entering Aadhaar, PAN, bank account numbers, passwords, OTPs, or private document details.",
+        draftIssueLabel: "Complaint category",
+        nameLabel: "Your name or safe identifier",
+        nameHint: "Optional. You can write only your name or leave it blank.",
+        authorityLabel: "Authority / company / department",
+        referenceLabel: "Reference number, if safe to include",
+        referenceHint: "Do not enter passwords, OTPs, full bank details, or full identity numbers.",
+        dateLabel: "Issue date",
+        detailsLabel: "What happened?",
+        reliefLabel: "What resolution do you want?",
+        generateBtn: "Generate draft",
+        clearBtn: "Clear",
+        draftOutputTitle: "Your draft",
+        draftOutputNote: "Review carefully before sending. This is general help, not legal advice.",
+        copyBtn: "Copy draft",
+        downloadBtn: "Download .txt",
+        printBtn: "Print",
+        trackerTitle: "Local case tracker",
+        trackerText: "Save simple follow-up notes in this browser only. This is useful for remembering dates and status, but it is not a secure document locker.",
+        caseTitleLabel: "Case title",
+        caseCategoryLabel: "Category",
+        casePortalLabel: "Portal / route used",
+        caseRefLabel: "Complaint/reference ID",
+        caseDueLabel: "Next follow-up date",
+        caseNotesLabel: "Notes",
+        saveCaseBtn: "Save case locally",
+        clearCasesBtn: "Clear all local cases",
+        savedCasesTitle: "Saved cases on this device",
+        directoryTitle: "Official route directory",
+        directoryText: "These links open official or public-service routes. Always verify the URL before entering personal information.",
+        privacyTitle: "Privacy notice",
+        privacyText1: "This website does not use cookies, ads, analytics, tracking pixels, or third-party scripts. Drafts and local case notes are processed in your browser.",
+        privacyText2: "If you save tracker entries, they are stored only in your browser local storage. Anyone using the same device/browser profile may be able to see them.",
+        privacyText3: "Do not enter sensitive numbers, passwords, OTPs, full bank details, medical records, or identity document images here.",
+        securityTitle: "Security limits",
+        securityText1: "A static GitHub Pages site can be secure and simple, but it cannot guarantee perfect security, anonymous use, or complaint success.",
+        securityText2: "GitHub Pages provides HTTPS, but it does not allow custom server security headers on the free static setup. This file includes useful meta restrictions, but HTTP headers are stronger.",
+        securityText3: "Always review official links manually before sharing personal information on external websites.",
+        legalTitle: "Lawful-use and India compliance disclaimer",
+        legalText1: "JanSathi Resolve is for lawful civic and consumer guidance only. It is not a government website, law firm, financial advisor, or emergency service.",
+        legalText2: "The site does not guarantee that a complaint will be accepted, resolved, or escalated. Rules, departments, and official links can change.",
+        legalText3: "If you later collect user data, offer professional advice, accept payments, publish user complaints, or handle sensitive documents, consult a qualified legal professional for Indian legal compliance, privacy notices, consent, grievance officer requirements, and cybersecurity obligations.",
+        legalText4: "Do not use this website to harass, threaten, defame, impersonate, submit false complaints, expose private data, or do anything illegal.",
+        selectIssue: "Select an issue category",
+        noMatches: "No matching category found. Try words like bank, cyber, consumer, pension, scholarship, electricity, water, telecom.",
+        draftPlaceholder: "Your draft will appear here.",
+        copied: "Copied to clipboard.",
+        copyFailed: "Copy failed. Select the draft text and copy manually.",
+        draftGenerated: "Draft generated on your device.",
+        draftCleared: "Draft cleared.",
+        caseSaved: "Case saved locally on this device.",
+        caseDeleted: "Case deleted.",
+        casesCleared: "All local cases cleared.",
+        noCases: "No saved cases yet.",
+        storageUnavailable: "Local storage is unavailable in this browser. Tracker saving may not work.",
+        openOfficial: "Open official route",
+        urgent: "Urgent",
+        localOnly: "Local only",
+        general: "General"
+      },
+      hi: {
+        tagline: "शिकायत में मदद, निगरानी नहीं",
+        navResolver: "समाधान",
+        navDraft: "ड्राफ्ट",
+        navTracker: "ट्रैकर",
+        navPrivacy: "गोपनीयता",
+        navLegal: "कानूनी",
+        eyebrow: "भारत-केंद्रित · गोपनीयता पहले · कोई विज्ञापन नहीं",
+        heroTitle: "सही शिकायत रास्ता खोजें।",
+        heroLead: "JanSathi Resolve आपको कानूनी शिकायत तैयार करने, सही प्रमाण जुटाने, आधिकारिक पोर्टल खोलने और फॉलो-अप स्थानीय रूप से ट्रैक करने में मदद करता है।",
+        startBtn: "अपनी समस्या चुनें",
+        privacyBtn: "गोपनीयता देखें",
+        notOfficialTitle: "महत्वपूर्ण:",
+        notOfficialText: "यह सरकारी वेबसाइट नहीं है और आपकी ओर से शिकायत दर्ज नहीं करती। यह सही आधिकारिक रास्ता बताती है।",
+        promise1Title: "लॉगिन की जरूरत नहीं",
+        promise1Text: "खाता बनाए बिना और निजी दस्तावेज साझा किए बिना उपयोग करें।",
+        promise2Title: "स्थानीय ट्रैकर",
+        promise2Text: "सेव किए गए केस आपके ब्राउज़र में रहते हैं। सर्वर पर कुछ नहीं भेजा जाता।",
+        promise3Title: "केवल आधिकारिक रास्ते",
+        promise3Text: "CPGRAMS, cybercrime.gov.in, National Consumer Helpline और RBI CMS जैसे भरोसेमंद पोर्टल खोलें।",
+        resolverTitle: "समस्या हल करें",
+        resolverText: "समस्या श्रेणी चुनें। आपको सही रास्ता, प्रमाण सूची, सावधानियां और ड्राफ्ट मिलेगा।",
+        searchLabel: "समस्या खोजें",
+        categoryLabel: "या चुनें",
+        nextStepsTitle: "अगले कदम",
+        evidenceTitle: "प्रमाण सूची",
+        evidenceNote: "कॉपी अपने पास रखें। इस वेबसाइट पर दस्तावेज अपलोड न करें।",
+        avoidTitle: "इन गलतियों से बचें",
+        draftTitle: "शिकायत ड्राफ्ट जनरेटर",
+        draftText: "सरल शिकायत ड्राफ्ट बनाएं। टेक्स्ट केवल आपके ब्राउज़र में बनता है। Aadhaar, PAN, बैंक नंबर, पासवर्ड, OTP या निजी दस्तावेज न डालें।",
+        draftIssueLabel: "शिकायत श्रेणी",
+        nameLabel: "आपका नाम या सुरक्षित पहचान",
+        nameHint: "वैकल्पिक। नाम लिखें या खाली छोड़ें।",
+        authorityLabel: "विभाग / कंपनी / संस्था",
+        referenceLabel: "संदर्भ नंबर, अगर सुरक्षित हो",
+        referenceHint: "पासवर्ड, OTP, बैंक विवरण या पूरे पहचान नंबर न डालें।",
+        dateLabel: "समस्या की तारीख",
+        detailsLabel: "क्या हुआ?",
+        reliefLabel: "आप क्या समाधान चाहते हैं?",
+        generateBtn: "ड्राफ्ट बनाएं",
+        clearBtn: "साफ करें",
+        draftOutputTitle: "आपका ड्राफ्ट",
+        draftOutputNote: "भेजने से पहले जांचें। यह सामान्य मदद है, कानूनी सलाह नहीं।",
+        copyBtn: "कॉपी करें",
+        downloadBtn: ".txt डाउनलोड",
+        printBtn: "प्रिंट",
+        trackerTitle: "स्थानीय केस ट्रैकर",
+        trackerText: "फॉलो-अप नोट इसी ब्राउज़र में सेव करें। यह सुरक्षित डॉक्यूमेंट लॉकर नहीं है।",
+        caseTitleLabel: "केस शीर्षक",
+        caseCategoryLabel: "श्रेणी",
+        casePortalLabel: "पोर्टल / रास्ता",
+        caseRefLabel: "शिकायत/संदर्भ ID",
+        caseDueLabel: "अगली फॉलो-अप तारीख",
+        caseNotesLabel: "नोट्स",
+        saveCaseBtn: "स्थानीय रूप से सेव करें",
+        clearCasesBtn: "सभी स्थानीय केस हटाएं",
+        savedCasesTitle: "इस डिवाइस पर सेव केस",
+        directoryTitle: "आधिकारिक रास्तों की सूची",
+        directoryText: "ये लिंक आधिकारिक/सार्वजनिक सेवा मार्ग खोलते हैं। निजी जानकारी डालने से पहले URL जांचें।",
+        privacyTitle: "गोपनीयता सूचना",
+        privacyText1: "यह वेबसाइट cookies, ads, analytics, tracking pixels या third-party scripts इस्तेमाल नहीं करती।",
+        privacyText2: "ट्रैकर entries आपके browser local storage में रहती हैं। उसी device/browser profile का उपयोग करने वाला व्यक्ति उन्हें देख सकता है।",
+        privacyText3: "संवेदनशील नंबर, पासवर्ड, OTP, बैंक विवरण, मेडिकल रिकॉर्ड या पहचान दस्तावेज यहां न डालें।",
+        securityTitle: "सुरक्षा सीमाएं",
+        securityText1: "Static GitHub Pages site सरल और सुरक्षित हो सकती है, लेकिन perfect security, anonymous use या complaint success guarantee नहीं कर सकती।",
+        securityText2: "GitHub Pages HTTPS देता है, लेकिन free static setup में custom server security headers नहीं मिलते।",
+        securityText3: "बाहरी वेबसाइट पर निजी जानकारी डालने से पहले official link स्वयं जांचें।",
+        legalTitle: "कानूनी उपयोग और भारत compliance disclaimer",
+        legalText1: "JanSathi Resolve केवल lawful civic और consumer guidance के लिए है। यह government website, law firm, financial advisor या emergency service नहीं है।",
+        legalText2: "शिकायत accept, resolve या escalate होगी इसकी guarantee नहीं है। नियम और links बदल सकते हैं।",
+        legalText3: "अगर आगे user data, professional advice, payment या sensitive documents handle करें, तो qualified legal professional से सलाह लें।",
+        legalText4: "इस website का उपयोग harassment, threat, defamation, impersonation, false complaint, private data exposure या illegal काम के लिए न करें।",
+        selectIssue: "समस्या श्रेणी चुनें",
+        noMatches: "कोई मिलती-जुलती श्रेणी नहीं मिली। bank, cyber, consumer, pension, scholarship, electricity जैसे शब्द आजमाएं।",
+        draftPlaceholder: "आपका ड्राफ्ट यहां दिखेगा।",
+        copied: "Clipboard में copy हो गया।",
+        copyFailed: "Copy failed. Draft text select करके manually copy करें।",
+        draftGenerated: "Draft आपके device पर generated है।",
+        draftCleared: "Draft साफ हो गया।",
+        caseSaved: "Case इस device पर locally save हुआ।",
+        caseDeleted: "Case delete हो गया।",
+        casesCleared: "सभी local cases delete हो गए।",
+        noCases: "अभी कोई saved case नहीं है।",
+        storageUnavailable: "इस browser में local storage unavailable है। Tracker saving काम नहीं कर सकती।",
+        openOfficial: "Official route खोलें",
+        urgent: "Urgent",
+        localOnly: "Local only",
+        general: "General"
+      },
+      bn: {
+        tagline: "অভিযোগে সহায়তা, নজরদারি নয়",
+        navResolver: "সমাধান",
+        navDraft: "ড্রাফট",
+        navTracker: "ট্র্যাকার",
+        navPrivacy: "গোপনীয়তা",
+        navLegal: "আইনি",
+        eyebrow: "ভারত-কেন্দ্রিক · privacy-first · no ads",
+        heroTitle: "সঠিক অভিযোগের পথ খুঁজুন।",
+        heroLead: "JanSathi Resolve আপনাকে আইনসম্মত অভিযোগ প্রস্তুত করতে, প্রমাণের তালিকা বানাতে, official portal খুলতে এবং follow-up নিজের device-এ track করতে সাহায্য করে।",
+        startBtn: "সমস্যা দিয়ে শুরু করুন",
+        privacyBtn: "Privacy promise দেখুন",
+        notOfficialTitle: "গুরুত্বপূর্ণ:",
+        notOfficialText: "এটি সরকারি website নয় এবং আপনার হয়ে complaint file করে না। এটি official route দেখায় এবং draft বানাতে সাহায্য করে।",
+        promise1Title: "Login দরকার নেই",
+        promise1Text: "Account না বানিয়ে এবং personal documents share না করে ব্যবহার করুন।",
+        promise2Title: "Local-only tracker",
+        promise2Text: "Saved cases আপনার browser storage-এ থাকে। Server-এ কিছু যায় না।",
+        promise3Title: "শুধু official routes",
+        promise3Text: "CPGRAMS, cybercrime.gov.in, National Consumer Helpline এবং RBI CMS-এর মতো trusted portals খুলুন।",
+        resolverTitle: "সমস্যা সমাধান করুন",
+        resolverText: "Problem category বেছে নিন। Recommended route, proof checklist, cautions এবং draft format দেখাবে।",
+        searchLabel: "Issue search করুন",
+        categoryLabel: "অথবা বেছে নিন",
+        nextStepsTitle: "Recommended next steps",
+        evidenceTitle: "Evidence checklist",
+        evidenceNote: "Copies নিজের কাছে রাখুন। এই website-এ documents upload করবেন না।",
+        avoidTitle: "এই ভুলগুলো এড়িয়ে চলুন",
+        draftTitle: "Complaint draft generator",
+        draftText: "Simple complaint draft বানান। Text শুধুমাত্র আপনার browser-এ generate হয়। Aadhaar, PAN, bank account, password, OTP বা private document details লিখবেন না।",
+        draftIssueLabel: "Complaint category",
+        nameLabel: "আপনার নাম বা safe identifier",
+        nameHint: "Optional. শুধু নাম লিখুন বা blank রাখুন।",
+        authorityLabel: "Authority / company / department",
+        referenceLabel: "Reference number, safe হলে",
+        referenceHint: "Password, OTP, full bank details বা full identity numbers দেবেন না।",
+        dateLabel: "Issue date",
+        detailsLabel: "কি হয়েছে?",
+        reliefLabel: "আপনি কী resolution চান?",
+        generateBtn: "Draft generate করুন",
+        clearBtn: "Clear",
+        draftOutputTitle: "আপনার draft",
+        draftOutputNote: "Send করার আগে review করুন। এটি general help, legal advice নয়।",
+        copyBtn: "Copy draft",
+        downloadBtn: ".txt download",
+        printBtn: "Print",
+        trackerTitle: "Local case tracker",
+        trackerText: "Follow-up notes এই browser-এ save করুন। এটি secure document locker নয়।",
+        caseTitleLabel: "Case title",
+        caseCategoryLabel: "Category",
+        casePortalLabel: "Portal / route used",
+        caseRefLabel: "Complaint/reference ID",
+        caseDueLabel: "Next follow-up date",
+        caseNotesLabel: "Notes",
+        saveCaseBtn: "Locally save করুন",
+        clearCasesBtn: "সব local cases clear করুন",
+        savedCasesTitle: "এই device-এ saved cases",
+        directoryTitle: "Official route directory",
+        directoryText: "এই links official/public-service route খোলে। Personal info দেওয়ার আগে URL verify করুন।",
+        privacyTitle: "Privacy notice",
+        privacyText1: "এই website cookies, ads, analytics, tracking pixels বা third-party scripts ব্যবহার করে না।",
+        privacyText2: "Tracker entries browser local storage-এ থাকে। একই device/browser profile ব্যবহার করলে অন্য কেউ দেখতে পারে।",
+        privacyText3: "Sensitive numbers, passwords, OTPs, bank details, medical records বা identity document images এখানে দেবেন না।",
+        securityTitle: "Security limits",
+        securityText1: "Static GitHub Pages site simple ও secure হতে পারে, কিন্তু perfect security, anonymous use বা complaint success guarantee করতে পারে না।",
+        securityText2: "GitHub Pages HTTPS দেয়, কিন্তু free static setup-এ custom server security headers থাকে না।",
+        securityText3: "External website-এ personal info দেওয়ার আগে official links নিজে verify করুন।",
+        legalTitle: "Lawful-use and India compliance disclaimer",
+        legalText1: "JanSathi Resolve lawful civic ও consumer guidance-এর জন্য। এটি government website, law firm, financial advisor বা emergency service নয়।",
+        legalText2: "Complaint accepted/resolved/escalated হবে—এমন guarantee নেই। Rules এবং links বদলাতে পারে।",
+        legalText3: "পরে user data, professional advice, payments বা sensitive documents handle করলে qualified legal professional-এর সঙ্গে consult করুন।",
+        legalText4: "Harassment, threat, defamation, impersonation, false complaint, private data exposure বা illegal কাজে এটি ব্যবহার করবেন না।",
+        selectIssue: "Issue category select করুন",
+        noMatches: "Matching category পাওয়া যায়নি। bank, cyber, consumer, pension, scholarship, electricity চেষ্টা করুন।",
+        draftPlaceholder: "আপনার draft এখানে দেখা যাবে।",
+        copied: "Clipboard-এ copied.",
+        copyFailed: "Copy failed. Draft text select করে manually copy করুন।",
+        draftGenerated: "Draft আপনার device-এ generated.",
+        draftCleared: "Draft cleared.",
+        caseSaved: "Case এই device-এ locally saved.",
+        caseDeleted: "Case deleted.",
+        casesCleared: "সব local cases cleared.",
+        noCases: "এখনও saved case নেই।",
+        storageUnavailable: "এই browser-এ local storage unavailable. Tracker saving কাজ নাও করতে পারে।",
+        openOfficial: "Official route খুলুন",
+        urgent: "Urgent",
+        localOnly: "Local only",
+        general: "General"
+      }
+    };
+
+    const ISSUES = [
+      {
+        id: "cyber-fraud",
+        title: "Cyber financial fraud / UPI scam",
+        tag: "Urgent",
+        urgent: true,
+        summary: "For online financial fraud, UPI scam, phishing, digital arrest scam, account takeover, or suspicious cybercrime.",
+        langNote: {
+          hi: "अगर पैसे का fraud हुआ है, तुरंत 1930 पर call करें और bank/payment app को inform करें।",
+          bn: "টাকার cyber fraud হলে দ্রুত 1930-এ call করুন এবং bank/payment app-কে জানান।"
+        },
+        links: [
+          {
+            label: "National Cyber Crime Reporting Portal",
+            url: "https://cybercrime.gov.in/",
+            note: "Use for cybercrime complaints. For financial fraud, act quickly."
+          },
+          {
+            label: "Cyber fraud helpline 1930",
+            url: "https://cybercrime.gov.in/Webform/Crime_NodalGrivanceList.aspx",
+            note: "Call 1930 for online financial fraud support in India."
+          }
+        ],
+        steps: [
+          "If money was lost, immediately call 1930 and inform your bank/payment app through official customer support.",
+          "Collect transaction ID/UTR, date, amount, screenshots, phone numbers, URLs, emails, and chat proof.",
+          "File a complaint on the National Cyber Crime Reporting Portal.",
+          "Do not delete messages, call logs, emails, or transaction records.",
+          "Do not negotiate with scammers or send more money."
+        ],
+        evidence: [
+          "Transaction ID / UTR number",
+          "Date and time of incident",
+          "Fraud amount",
+          "Bank/wallet/merchant name",
+          "Screenshots of messages, calls, URLs, emails, or app screens",
+          "Scammer phone number, account handle, email, profile link, or website URL",
+          "Bank complaint acknowledgement, if available"
+        ],
+        avoid: [
+          "Do not share OTP, PIN, passwords, screen sharing access, or remote-control app access.",
+          "Do not post your full bank details or ID numbers publicly.",
+          "Do not delay reporting financial fraud.",
+          "Do not trust a caller only because they know your name or transaction details."
+        ]
+      },
+      {
+        id: "public-grievance",
+        title: "Central government public-service grievance",
+        tag: "Public service",
+        urgent: false,
+        summary: "For service-delivery problems related to central government departments, pensions, schemes, records, delays, or official response gaps.",
+        langNote: {
+          hi: "केंद्र सरकार से जुड़े service-delivery issue के लिए CPGRAMS route उपयोगी हो सकता है।",
+          bn: "কেন্দ্রীয় সরকারি service-delivery issue হলে CPGRAMS route সহায়ক হতে পারে।"
+        },
+        links: [
+          {
+            label: "CPGRAMS public grievance portal",
+            url: "https://pgportal.gov.in/",
+            note: "For public grievances related to service delivery."
+          },
+          {
+            label: "CPGRAMS lodge grievance",
+            url: "https://pgportal.gov.in/Home/LodgeGrievance",
+            note: "Registration/login may be required on the official portal."
+          },
+          {
+            label: "CPGRAMS view status",
+            url: "https://pgportal.gov.in/status",
+            note: "Track official registration status."
+          }
+        ],
+        steps: [
+          "Identify the department, scheme, office, or service involved.",
+          "Write the issue in facts: application number, date, office, previous attempts, and current problem.",
+          "Attach only relevant proof on the official portal.",
+          "Save the official registration number after filing.",
+          "Track status and use official reminder/appeal options when available."
+        ],
+        evidence: [
+          "Application or registration number",
+          "Date of application or service request",
+          "Department or office name",
+          "Previous email/SMS/letter acknowledgement",
+          "Screenshots of status page, if relevant",
+          "Proof of payment, if any",
+          "Short timeline of attempts already made"
+        ],
+        avoid: [
+          "Do not write abusive, threatening, political, or defamatory language.",
+          "Do not attach unrelated documents.",
+          "Do not submit the same grievance repeatedly without checking status.",
+          "Do not claim facts that you cannot support."
+        ]
+      },
+      {
+        id: "consumer",
+        title: "Consumer complaint / product or service issue",
+        tag: "Consumer",
+        urgent: false,
+        summary: "For defective products, refund issues, misleading service, e-commerce problems, warranty issues, or unfair business response.",
+        langNote: {
+          hi: "Product/service issue में पहले seller/company support को लिखें, फिर National Consumer Helpline route देख सकते हैं।",
+          bn: "Product/service issue হলে আগে seller/company support-এ লিখুন, তারপর National Consumer Helpline route দেখুন।"
+        },
+        links: [
+          {
+            label: "National Consumer Helpline",
+            url: "https://consumerhelpline.gov.in/",
+            note: "Government consumer grievance assistance portal."
+          },
+          {
+            label: "NCH contact details",
+            url: "https://consumerhelpline.gov.in/public/contact",
+            note: "Helpline 1915 / 1800-11-4000 listed by NCH."
+          },
+          {
+            label: "Track NCH complaint",
+            url: "https://consumerhelpline.gov.in/user/track-complaint.php",
+            note: "Track using docket details on official portal."
+          }
+        ],
+        steps: [
+          "First contact the seller/company through official support and keep proof.",
+          "If unresolved, prepare a complaint with invoice, order ID, warranty details, and support replies.",
+          "Use the National Consumer Helpline route for consumer grievance assistance.",
+          "Save the docket/complaint number and follow up through official channels.",
+          "For serious disputes, consider consumer commission or legal advice."
+        ],
+        evidence: [
+          "Invoice or bill",
+          "Order ID or service request number",
+          "Warranty card or terms",
+          "Photos/videos of defect, if relevant",
+          "Emails, chats, call logs, or support ticket replies",
+          "Payment proof",
+          "Delivery or return proof"
+        ],
+        avoid: [
+          "Do not exaggerate losses or invent claims.",
+          "Do not share card numbers, OTPs, or passwords with support callers.",
+          "Do not rely only on phone calls; keep written records.",
+          "Do not miss deadlines if a legal route is required."
+        ]
+      },
+      {
+        id: "banking",
+        title: "Bank / NBFC / payment complaint",
+        tag: "Finance",
+        urgent: false,
+        summary: "For unresolved issues with banks, NBFCs, payment systems, failed transactions, charges, or poor official response.",
+        langNote: {
+          hi: "पहले bank/NBFC/payment provider को official complaint दें। Unresolved होने पर RBI CMS route देखें।",
+          bn: "আগে bank/NBFC/payment provider-এ official complaint দিন। Unresolved থাকলে RBI CMS route দেখুন।"
+        },
+        links: [
+          {
+            label: "RBI CMS portal",
+            url: "https://cms.rbi.org.in/",
+            note: "RBI Complaint Management System for regulated entities."
+          },
+          {
+            label: "RBI Integrated Ombudsman Scheme FAQ",
+            url: "https://www.rbi.org.in/commonperson/english/scripts/FAQs.aspx?Id=3407",
+            note: "Official RBI information on complaint process."
+          }
+        ],
+        steps: [
+          "First file a complaint with the bank/NBFC/payment provider through its official channel.",
+          "Save the complaint number and reply or non-reply proof.",
+          "If unresolved after the applicable waiting period, check the RBI CMS/Ombudsman route.",
+          "Write exact facts: transaction date, amount, complaint number, and relief requested.",
+          "Avoid sharing sensitive account details outside official forms."
+        ],
+        evidence: [
+          "Bank/provider complaint number",
+          "Transaction date and amount",
+          "Short transaction reference, if safe",
+          "Statement screenshot with sensitive numbers hidden",
+          "Emails/SMS/support replies",
+          "Timeline of previous attempts",
+          "Relief requested: refund, reversal, correction, explanation"
+        ],
+        avoid: [
+          "Do not put full account number, full card number, CVV, PIN, password, or OTP in this website.",
+          "Do not click unknown refund links.",
+          "Do not install remote support apps on request from unknown callers.",
+          "Do not assume every failed transaction is fraud; verify with official support."
+        ]
+      },
+      {
+        id: "scholarship",
+        title: "Scholarship / student benefit delay",
+        tag: "Student",
+        urgent: false,
+        summary: "For delayed scholarship payment, wrong status, document verification issue, institute verification delay, or unclear rejection.",
+        langNote: {
+          hi: "Scholarship issue में application ID, institute verification status और payment/status proof संभाल कर रखें।",
+          bn: "Scholarship issue হলে application ID, institute verification status এবং payment/status proof রাখুন।"
+        },
+        links: [
+          {
+            label: "National Scholarship Portal",
+            url: "https://scholarships.gov.in/",
+            note: "Official national scholarship portal."
+          },
+          {
+            label: "CPGRAMS",
+            url: "https://pgportal.gov.in/",
+            note: "For suitable public grievance escalation where applicable."
+          }
+        ],
+        steps: [
+          "Check the official scholarship portal status and note the exact message.",
+          "Contact your institute nodal officer or scholarship cell first, if verification is pending.",
+          "Prepare a factual complaint with application ID, academic year, scheme name, and status screenshot.",
+          "Use the official scholarship support route or relevant department route.",
+          "Track dates and keep copies of every acknowledgement."
+        ],
+        evidence: [
+          "Scholarship application ID",
+          "Scheme name and academic year",
+          "Institute name",
+          "Status screenshot",
+          "Verification or rejection message",
+          "Bank/payment status, if safe and relevant",
+          "Previous emails or acknowledgement"
+        ],
+        avoid: [
+          "Do not upload student documents to random websites.",
+          "Do not pay agents claiming guaranteed scholarship release.",
+          "Do not share login passwords with anyone.",
+          "Do not submit false income/category/academic details."
+        ]
+      },
+      {
+        id: "utilities",
+        title: "Electricity / water / municipal issue",
+        tag: "Local service",
+        urgent: false,
+        summary: "For wrong utility bill, no service, road/drain/waste issue, streetlight, water supply, or local civic complaint.",
+        langNote: {
+          hi: "Local service issue में पहले bill/consumer number और photo proof के साथ local official route देखें।",
+          bn: "Local service issue হলে bill/consumer number এবং photo proof নিয়ে local official route দেখুন।"
+        },
+        links: [
+          {
+            label: "National Portal of India",
+            url: "https://www.india.gov.in/",
+            note: "Use to find government departments and public services."
+          },
+          {
+            label: "CPGRAMS",
+            url: "https://pgportal.gov.in/",
+            note: "Use only when the issue fits the appropriate public grievance route."
+          }
+        ],
+        steps: [
+          "Identify the correct local body, electricity DISCOM, water department, or municipal office.",
+          "Collect bill number, consumer number, location details, and photos where safe.",
+          "File through the official local portal, helpline, ward office, or department route.",
+          "Save acknowledgement number and next follow-up date.",
+          "Escalate only through lawful official channels if unresolved."
+        ],
+        evidence: [
+          "Consumer number or bill number, if safe",
+          "Issue location: ward/area/locality, not exact home address unless needed on official form",
+          "Photos/videos of problem, if safe to collect",
+          "Bill copy with sensitive details hidden where possible",
+          "Previous complaint number",
+          "Date and time of issue",
+          "Names/designations of officials contacted, if available"
+        ],
+        avoid: [
+          "Do not trespass or risk personal safety to collect proof.",
+          "Do not publish private addresses or neighbour details publicly.",
+          "Do not threaten officials or workers.",
+          "Do not use unofficial payment or complaint agents."
+        ]
+      },
+      {
+        id: "telecom",
+        title: "Telecom / internet service complaint",
+        tag: "Connectivity",
+        urgent: false,
+        summary: "For billing dispute, poor service, SIM issue, number problem, broadband outage, or unresolved telecom support request.",
+        langNote: {
+          hi: "Telecom issue में complaint number, bill, outage dates और provider replies संभाल कर रखें।",
+          bn: "Telecom issue হলে complaint number, bill, outage dates এবং provider replies রাখুন।"
+        },
+        links: [
+          {
+            label: "Department of Telecommunications",
+            url: "https://dot.gov.in/",
+            note: "Official Department of Telecommunications website."
+          },
+          {
+            label: "CPGRAMS",
+            url: "https://pgportal.gov.in/",
+            note: "For suitable public grievance escalation where applicable."
+          }
+        ],
+        steps: [
+          "First contact your telecom/internet provider through official customer care.",
+          "Ask for a complaint or docket number.",
+          "If unresolved, check the provider's appellate authority or official escalation process.",
+          "Keep dates of outage, bills, screenshots, speed tests, and support replies.",
+          "Use government grievance routes only where applicable and factual."
+        ],
+        evidence: [
+          "Provider complaint/docket number",
+          "Bill or plan details",
+          "Outage dates and times",
+          "Screenshots of support replies",
+          "Speed test screenshots, if relevant",
+          "Payment proof, if relevant",
+          "Relief requested: correction, refund, restoration, closure"
+        ],
+        avoid: [
+          "Do not share SIM OTP, porting code, or account password with unknown callers.",
+          "Do not install remote access apps on request from unknown support numbers.",
+          "Do not make false service-deficiency claims.",
+          "Do not publish private phone numbers publicly."
+        ]
+      },
+      {
+        id: "documents",
+        title: "Aadhaar / PAN / document service issue",
+        tag: "Documents",
+        urgent: false,
+        summary: "For document correction delay, status confusion, failed update, appointment issue, or public document service problem.",
+        langNote: {
+          hi: "Document issue में official portal ही use करें और full ID numbers इस site पर न लिखें।",
+          bn: "Document issue হলে official portal ব্যবহার করুন এবং full ID numbers এই site-এ লিখবেন না।"
+        },
+        links: [
+          {
+            label: "UIDAI official website",
+            url: "https://uidai.gov.in/",
+            note: "Official Aadhaar information and services."
+          },
+          {
+            label: "Income Tax PAN services information",
+            url: "https://www.incometax.gov.in/iec/foportal/",
+            note: "Official Income Tax portal; verify correct PAN service route from official pages."
+          },
+          {
+            label: "CPGRAMS",
+            url: "https://pgportal.gov.in/",
+            note: "For suitable public grievance escalation where applicable."
+          }
+        ],
+        steps: [
+          "Use only the official portal or authorised service centre route.",
+          "Do not enter full Aadhaar/PAN numbers into this helper website.",
+          "Record appointment ID, application ID, date, and status message.",
+          "Write a factual complaint if there is delay, wrong status, or no response.",
+          "Keep physical copies and receipts safely."
+        ],
+        evidence: [
+          "Application or appointment ID",
+          "Date of application/update",
+          "Status screenshot",
+          "Payment receipt, if any",
+          "Service centre acknowledgement, if any",
+          "Short description of correction requested without exposing full ID number",
+          "Previous support replies"
+        ],
+        avoid: [
+          "Do not share OTP, biometrics, or full ID numbers on unofficial websites.",
+          "Do not pay unauthorised agents.",
+          "Do not upload identity documents to random complaint helpers.",
+          "Do not use public computers for sensitive document work if avoidable."
+        ]
+      }
+    ];
+
+    const DIRECTORY = [
+      {
+        title: "CPGRAMS",
+        url: "https://pgportal.gov.in/",
+        text: "Centralized Public Grievance Redress and Monitoring System for public grievances."
+      },
+      {
+        title: "National Cyber Crime Reporting Portal",
+        url: "https://cybercrime.gov.in/",
+        text: "Cybercrime complaints and guidance. For online financial fraud, call 1930 quickly."
+      },
+      {
+        title: "National Consumer Helpline",
+        url: "https://consumerhelpline.gov.in/",
+        text: "Consumer grievance assistance. NCH lists helpline 1915 / 1800-11-4000."
+      },
+      {
+        title: "RBI Complaint Management System",
+        url: "https://cms.rbi.org.in/",
+        text: "For eligible unresolved complaints against RBI-regulated entities."
+      },
+      {
+        title: "National Scholarship Portal",
+        url: "https://scholarships.gov.in/",
+        text: "Official national portal for scholarship services and status."
+      },
+      {
+        title: "National Portal of India",
+        url: "https://www.india.gov.in/",
+        text: "Gateway to government information and services."
+      }
+    ];
+
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+    const state = {
+      lang: "en",
+      selectedIssueId: ISSUES[0].id,
+      draftText: "",
+      fontScale: 1,
+      theme: "auto"
+    };
+
+    function storageAvailable() {
+      try {
+        const testKey = "__jansathi_test__";
+        localStorage.setItem(testKey, "1");
+        localStorage.removeItem(testKey);
+        return true;
+      } catch (error) {
+        return false;
+      }
+    }
+
+    function getT(key) {
+      return (TEXT[state.lang] && TEXT[state.lang][key]) || TEXT.en[key] || key;
+    }
+
+    function sanitizePlain(value, max = 1400) {
+      return String(value || "")
+        .replace(/[\u0000-\u001F\u007F]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, max);
+    }
+
+    function sanitizeMultiline(value, max = 2000) {
+      return String(value || "")
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, " ")
+        .replace(/\n{4,}/g, "\n\n\n")
+        .trim()
+        .slice(0, max);
+    }
+
+    function formatDate(value) {
+      if (!value) return "Not mentioned";
+      const date = new Date(value + "T00:00:00");
+      if (Number.isNaN(date.getTime())) return "Not mentioned";
+      return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+    }
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function addDaysISO(days) {
+      const date = new Date();
+      date.setDate(date.getDate() + days);
+      return date.toISOString().slice(0, 10);
+    }
+
+    function showToast(message) {
+      const toast = $("#toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2600);
+    }
+
+    function savePrefs() {
+      if (!storageAvailable()) return;
+      const prefs = {
+        lang: state.lang,
+        fontScale: state.fontScale,
+        theme: state.theme
+      };
+      localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
+    }
+
+    function loadPrefs() {
+      if (!storageAvailable()) return;
+      try {
+        const raw = localStorage.getItem(PREF_KEY);
+        if (!raw) return;
+        const prefs = JSON.parse(raw);
+        if (prefs.lang && TEXT[prefs.lang]) state.lang = prefs.lang;
+        if (typeof prefs.fontScale === "number") state.fontScale = Math.min(1.25, Math.max(1, prefs.fontScale));
+        if (prefs.theme === "dark" || prefs.theme === "light" || prefs.theme === "auto") state.theme = prefs.theme;
+      } catch (error) {
+        localStorage.removeItem(PREF_KEY);
+      }
+    }
+
+    function applyPrefs() {
+      document.documentElement.lang = state.lang;
+      document.documentElement.style.setProperty("--font-scale", String(state.fontScale));
+
+      if (state.theme === "auto") {
+        document.documentElement.removeAttribute("data-theme");
+      } else {
+        document.documentElement.setAttribute("data-theme", state.theme);
+      }
+
+      $("#languageSelect").value = state.lang;
+      $("#fontBtn").textContent = state.fontScale > 1 ? "A" : "A+";
+      $("#themeBtn").textContent = state.theme === "dark" ? "☀" : state.theme === "light" ? "◐" : "◑";
+    }
+
+    function applyTranslations() {
+      $$("[data-i18n]").forEach((node) => {
+        const key = node.getAttribute("data-i18n");
+        node.textContent = getT(key);
+      });
+
+      $("#issueSearch").placeholder = state.lang === "en"
+        ? "Example: cyber fraud, pension, bank, scholarship"
+        : state.lang === "hi"
+          ? "Example: cyber fraud, pension, bank, scholarship"
+          : "Example: cyber fraud, pension, bank, scholarship";
+
+      $("#draftOutput").textContent = state.draftText || getT("draftPlaceholder");
+    }
+
+    function issueById(id) {
+      return ISSUES.find((issue) => issue.id === id) || ISSUES[0];
+    }
+
+    function populateSelects() {
+      const selects = [$("#issueSelect"), $("#draftIssue"), $("#caseCategory")];
+      selects.forEach((select) => {
+        select.replaceChildren();
+        if (select.id === "issueSelect") {
+          const option = document.createElement("option");
+          option.value = "";
+          option.textContent = getT("selectIssue");
+          select.append(option);
+        }
+        ISSUES.forEach((issue) => {
+          const option = document.createElement("option");
+          option.value = issue.id;
+          option.textContent = issue.title;
+          select.append(option);
+        });
+      });
+
+      $("#issueSelect").value = state.selectedIssueId;
+      $("#draftIssue").value = state.selectedIssueId;
+      $("#caseCategory").value = state.selectedIssueId;
+    }
+
+    function renderIssueCards(filter = "") {
+      const container = $("#issueCards");
+      container.replaceChildren();
+
+      const cleanFilter = filter.trim().toLowerCase();
+      const matches = ISSUES.filter((issue) => {
+        const haystack = [
+          issue.title,
+          issue.tag,
+          issue.summary,
+          issue.steps.join(" "),
+          issue.evidence.join(" ")
+        ].join(" ").toLowerCase();
+        return !cleanFilter || haystack.includes(cleanFilter);
+      });
+
+      if (!matches.length) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = getT("noMatches");
+        container.append(empty);
+        return;
+      }
+
+      matches.forEach((issue) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "issue-card";
+        card.setAttribute("aria-pressed", issue.id === state.selectedIssueId ? "true" : "false");
+
+        const title = document.createElement("strong");
+        title.textContent = issue.title;
+
+        const summary = document.createElement("span");
+        summary.textContent = issue.summary;
+
+        const pillRow = document.createElement("div");
+        pillRow.className = "pill-row";
+
+        const pill = document.createElement("span");
+        pill.className = "pill" + (issue.urgent ? " urgent" : "");
+        pill.textContent = issue.urgent ? getT("urgent") : issue.tag;
+        pillRow.append(pill);
+
+        card.append(title, summary, pillRow);
+        card.addEventListener("click", () => selectIssue(issue.id));
+        container.append(card);
+      });
+    }
+
+    function makeLink(link) {
+      const anchor = document.createElement("a");
+      anchor.className = "official-link";
+      anchor.href = link.url;
+      anchor.target = "_blank";
+      anchor.rel = "noopener noreferrer";
+      anchor.referrerPolicy = "no-referrer";
+
+      const textWrap = document.createElement("span");
+      const strong = document.createElement("strong");
+      strong.textContent = link.label;
+      const small = document.createElement("small");
+      small.textContent = link.note || link.url;
+      textWrap.append(strong, small);
+
+      const arrow = document.createElement("span");
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = "↗";
+
+      anchor.append(textWrap, arrow);
+      return anchor;
+    }
+
+    function renderSelectedIssue() {
+      const issue = issueById(state.selectedIssueId);
+
+      $("#issuePanel").classList.add("active");
+      $("#selectedIssueTitle").textContent = issue.title;
+      $("#selectedIssueSummary").textContent = issue.summary;
+      $("#localLanguageNote").textContent = issue.langNote[state.lang] || "";
+
+      const pills = $("#issuePills");
+      pills.replaceChildren();
+
+      const tag = document.createElement("span");
+      tag.className = "pill" + (issue.urgent ? " urgent" : "");
+      tag.textContent = issue.urgent ? getT("urgent") : issue.tag;
+
+      const local = document.createElement("span");
+      local.className = "pill ok";
+      local.textContent = getT("localOnly");
+
+      const general = document.createElement("span");
+      general.className = "pill";
+      general.textContent = getT("general");
+
+      pills.append(tag, local, general);
+
+      const links = $("#officialLinks");
+      links.replaceChildren();
+      issue.links.forEach((link) => links.append(makeLink(link)));
+
+      const steps = $("#nextSteps");
+      steps.replaceChildren();
+      issue.steps.forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        steps.append(li);
+      });
+
+      const evidence = $("#evidenceList");
+      evidence.replaceChildren();
+      issue.evidence.forEach((item, index) => {
+        const li = document.createElement("li");
+        li.className = "check-item";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.id = `ev-${issue.id}-${index}`;
+
+        const label = document.createElement("label");
+        label.setAttribute("for", checkbox.id);
+        label.textContent = item;
+
+        li.append(checkbox, label);
+        evidence.append(li);
+      });
+
+      const avoid = $("#avoidList");
+      avoid.replaceChildren();
+      issue.avoid.forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        avoid.append(li);
+      });
+
+      $("#issueSelect").value = issue.id;
+      $("#draftIssue").value = issue.id;
+      $("#caseCategory").value = issue.id;
+    }
+
+    function selectIssue(id) {
+      state.selectedIssueId = id;
+      populateSelects();
+      renderIssueCards($("#issueSearch").value);
+      renderSelectedIssue();
+    }
+
+    function renderDirectory() {
+      const directory = $("#directoryList");
+      directory.replaceChildren();
+
+      DIRECTORY.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const title = document.createElement("h3");
+        title.textContent = item.title;
+
+        const text = document.createElement("p");
+        text.textContent = item.text;
+
+        const link = makeLink({
+          label: getT("openOfficial"),
+          url: item.url,
+          note: item.url
+        });
+
+        card.append(title, text, link);
+        directory.append(card);
+      });
+    }
+
+    function buildDraft() {
+      const issue = issueById($("#draftIssue").value || state.selectedIssueId);
+      const name = sanitizePlain($("#personName").value, 80) || "Concerned citizen";
+      const authority = sanitizePlain($("#authorityName").value, 120) || "Concerned Authority";
+      const reference = sanitizePlain($("#referenceNumber").value, 100) || "Not mentioned";
+      const date = formatDate($("#incidentDate").value);
+      const details = sanitizeMultiline($("#problemDetails").value, 1800) || "Please write the facts of the issue here before sending.";
+      const relief = sanitizeMultiline($("#reliefWanted").value, 1000) || "I request appropriate redressal as per applicable rules and a written update on the action taken.";
+
+      const draft = [
+        `Subject: Request for redressal regarding ${issue.title}`,
+        "",
+        `To,`,
+        `${authority}`,
+        "",
+        `Respected Sir/Madam,`,
+        "",
+        `I am ${name}. I am submitting this complaint regarding the following issue: ${issue.title}.`,
+        "",
+        `Issue date: ${date}`,
+        `Reference / complaint / application number: ${reference}`,
+        "",
+        `Facts of the issue:`,
+        `${details}`,
+        "",
+        `Resolution requested:`,
+        `${relief}`,
+        "",
+        `Evidence available:`,
+        issue.evidence.map((item) => `- ${item}`).join("\n"),
+        "",
+        `I request you to kindly review the matter and provide appropriate redressal or a written response as per the applicable rules and timelines.`,
+        "",
+        `Declaration: The above information is true to the best of my knowledge. I understand that false, abusive, threatening, or misleading complaints may have consequences under applicable law.`,
+        "",
+        `Regards,`,
+        `${name}`,
+        "",
+        `Safety note before sending: Remove any unnecessary sensitive details such as full Aadhaar/PAN, full bank account number, card number, CVV, password, PIN, or OTP. Attach documents only on the relevant official portal or to the official authority.`
+      ].join("\n");
+
+      return draft;
+    }
+
+    function clearDraftForm() {
+      $("#draftForm").reset();
+      $("#draftIssue").value = state.selectedIssueId;
+      state.draftText = "";
+      $("#draftOutput").textContent = getT("draftPlaceholder");
+      showToast(getT("draftCleared"));
+    }
+
+    async function copyDraft() {
+      const text = state.draftText || $("#draftOutput").textContent;
+      if (!text || text === getT("draftPlaceholder")) {
+        showToast(getT("copyFailed"));
+        return;
+      }
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const temp = document.createElement("textarea");
+          temp.value = text;
+          temp.setAttribute("readonly", "");
+          temp.style.position = "fixed";
+          temp.style.left = "-9999px";
+          document.body.append(temp);
+          temp.select();
+          document.execCommand("copy");
+          temp.remove();
+        }
+        showToast(getT("copied"));
+      } catch (error) {
+        showToast(getT("copyFailed"));
+      }
+    }
+
+    function downloadDraft() {
+      const text = state.draftText || $("#draftOutput").textContent;
+      if (!text || text === getT("draftPlaceholder")) {
+        showToast(getT("copyFailed"));
+        return;
+      }
+
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "jansathi-complaint-draft.txt";
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 500);
+    }
+
+    function getCases() {
+      if (!storageAvailable()) return [];
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const cases = raw ? JSON.parse(raw) : [];
+        return Array.isArray(cases) ? cases : [];
+      } catch (error) {
+        localStorage.removeItem(STORAGE_KEY);
+        return [];
+      }
+    }
+
+    function saveCases(cases) {
+      if (!storageAvailable()) {
+        showToast(getT("storageUnavailable"));
+        return false;
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cases.slice(0, 60)));
+      return true;
+    }
+
+    function renderCases() {
+      const list = $("#caseList");
+      list.replaceChildren();
+
+      const cases = getCases();
+
+      if (!cases.length) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = getT("noCases");
+        list.append(empty);
+        return;
+      }
+
+      cases
+        .slice()
+        .sort((a, b) => String(a.due || "").localeCompare(String(b.due || "")))
+        .forEach((item) => {
+          const card = document.createElement("article");
+          card.className = "case-card";
+
+          const header = document.createElement("header");
+          const titleWrap = document.createElement("div");
+          const h4 = document.createElement("h4");
+          h4.textContent = item.title || "Untitled case";
+
+          const meta = document.createElement("div");
+          meta.className = "case-meta";
+
+          const category = document.createElement("span");
+          category.className = "pill";
+          category.textContent = issueById(item.category).title || "General";
+
+          const due = document.createElement("span");
+          due.className = "pill";
+          due.textContent = item.due ? `Follow up: ${formatDate(item.due)}` : "No follow-up date";
+
+          const saved = document.createElement("span");
+          saved.className = "pill ok";
+          saved.textContent = "Saved locally";
+
+          meta.append(category, due, saved);
+          titleWrap.append(h4, meta);
+
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "mini-btn";
+          del.textContent = "Delete";
+          del.addEventListener("click", () => {
+            const next = getCases().filter((entry) => entry.id !== item.id);
+            saveCases(next);
+            renderCases();
+            showToast(getT("caseDeleted"));
+          });
+
+          header.append(titleWrap, del);
+
+          const body = document.createElement("p");
+          body.textContent = [
+            item.portal ? `Route: ${item.portal}` : "",
+            item.ref ? `Reference: ${item.ref}` : "",
+            item.notes ? `Notes: ${item.notes}` : ""
+          ].filter(Boolean).join(" · ") || "No extra notes.";
+
+          card.append(header, body);
+          list.append(card);
+        });
+    }
+
+    function saveCaseFromForm() {
+      const title = sanitizePlain($("#caseTitle").value, 100);
+      if (!title) return;
+
+      const newCase = {
+        id: crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2),
+        title,
+        category: $("#caseCategory").value || state.selectedIssueId,
+        portal: sanitizePlain($("#casePortal").value, 120),
+        ref: sanitizePlain($("#caseRef").value, 120),
+        due: $("#caseDue").value || "",
+        notes: sanitizeMultiline($("#caseNotes").value, 1000),
+        createdAt: todayISO()
+      };
+
+      const cases = getCases();
+      cases.push(newCase);
+      if (saveCases(cases)) {
+        $("#caseForm").reset();
+        $("#caseCategory").value = state.selectedIssueId;
+        $("#caseDue").value = addDaysISO(14);
+        renderCases();
+        showToast(getT("caseSaved"));
+      }
+    }
+
+    function bindEvents() {
+      $("#languageSelect").addEventListener("change", (event) => {
+        state.lang = event.target.value;
+        applyPrefs();
+        applyTranslations();
+        populateSelects();
+        renderIssueCards($("#issueSearch").value);
+        renderSelectedIssue();
+        renderDirectory();
+        renderCases();
+        savePrefs();
+      });
+
+      $("#fontBtn").addEventListener("click", () => {
+        state.fontScale = state.fontScale > 1 ? 1 : 1.15;
+        applyPrefs();
+        savePrefs();
+      });
+
+      $("#themeBtn").addEventListener("click", () => {
+        state.theme = state.theme === "auto" ? "dark" : state.theme === "dark" ? "light" : "auto";
+        applyPrefs();
+        savePrefs();
+      });
+
+      $("#issueSearch").addEventListener("input", (event) => {
+        renderIssueCards(event.target.value);
+      });
+
+      $("#issueSelect").addEventListener("change", (event) => {
+        if (event.target.value) selectIssue(event.target.value);
+      });
+
+      $("#draftIssue").addEventListener("change", (event) => {
+        if (event.target.value) selectIssue(event.target.value);
+      });
+
+      $("#draftForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        state.draftText = buildDraft();
+        $("#draftOutput").textContent = state.draftText;
+        showToast(getT("draftGenerated"));
+      });
+
+      $("#clearDraftBtn").addEventListener("click", clearDraftForm);
+      $("#copyDraftBtn").addEventListener("click", copyDraft);
+      $("#downloadDraftBtn").addEventListener("click", downloadDraft);
+      $("#printBtn").addEventListener("click", () => window.print());
+
+      $("#caseForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        saveCaseFromForm();
+      });
+
+      $("#clearAllCasesBtn").addEventListener("click", () => {
+        const confirmed = window.confirm("Clear all locally saved cases on this browser?");
+        if (!confirmed) return;
+        if (storageAvailable()) {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+        renderCases();
+        showToast(getT("casesCleared"));
+      });
+    }
+
+    function init() {
+      if (!storageAvailable()) {
+        window.setTimeout(() => showToast(getT("storageUnavailable")), 800);
+      }
+
+      loadPrefs();
+      applyPrefs();
+      applyTranslations();
+      populateSelects();
+      renderIssueCards();
+      renderSelectedIssue();
+      renderDirectory();
+      renderCases();
+
+      $("#caseDue").value = addDaysISO(14);
+      bindEvents();
+    }
+
+    init();
+  </script>
+</body>
+</html>
